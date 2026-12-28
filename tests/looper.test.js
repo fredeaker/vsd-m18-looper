@@ -204,3 +204,56 @@ test('chords are named and shifted in key', () => {
   assert.deepEqual(a.json('[0,1,4,6].map(p=>chordName(p))'), ['C', 'Dm', 'G', 'B°']);
   a.run('S.prog[0].st=[{d:0,q:0,b:1},{d:4,q:0,b:1}]'); assert.deepEqual(a.json('[shiftAt(0),shiftAt(BAR),shiftAt(2*BAR)]'), [0, -3, 0]);
 });
+
+test('undone layers can be redone one at a time, or all together once the track is empty', async () => {
+  const a = await playing(`S.sections[0][0].layers=[${layer('x', NOTE())},${layer('y', NOTE())}]`), ids = () => a.json('curTrack(0).layers.map(l=>l.id)');
+  a.run('undo(0)'); assert.deepEqual(ids(), ['x']); a.run('redo(0)'); assert.deepEqual(ids(), ['x', 'y']); assert.equal(a.run('canRedo(0)'), false);
+  a.run('undo(0);undo(0)'); assert.deepEqual(ids(), []); a.run('undo(0)'); assert.deepEqual(ids(), ['x', 'y']);
+  a.run('undo(0);clearTrack(0);redo(0)'); assert.deepEqual(ids(), ['x']); a.run('redo(0)'); assert.deepEqual(ids(), ['x', 'y']);
+  a.run('undo(0);saveNow()'); assert.equal(a.localStorage.data.m18looper.includes('undone'), false);
+  a.run('T.rec=true;addEvent(0,{d:0,p:0,v:1},0)'); assert.equal(a.run('canRedo(0)'), false, 'a new take replaces the redo steps');
+});
+
+test('a sound can be applied to a whole loop and taken back', () => {
+  const a = boot(); a.run(`S.sections[0][2].layers=[${layer('x', NOTE({ p: 1 }))},${layer('y', NOTE({ p: 2 }))}];S.inst[2].p=5`);
+  const p = () => a.json('curTrack(2).layers.map(l=>l.ev[0].p)');
+  a.run('applySound(2)'); assert.deepEqual(p(), [5, 5]);
+  a.run('S.inst[2].p=6;applySound(2)'); assert.deepEqual(p(), [6, 6]);
+  a.run('applySound(2)'); assert.deepEqual(p(), [1, 2]);
+});
+
+test('a new key waits for the next bar while playing, and restarts held notes in it', async () => {
+  const a = await playing(`S.root=0;S.scale='Major';S.sections[0][2]={len:4,layers:[${layer('x', NOTE({ l: 1536 }))}]};globalThis.got=[];{const f=playNote;playNote=(...x)=>{got.push(x[2]);return f(...x);};}`);
+  a.advance(0.5); a.run('setKey({root:2});setKey({scale:"Minor"})'); assert.deepEqual(a.json('[S.root,S.scale,keyNow().root]'), [0, 'Major', 2]);
+  a.advance(2.2); assert.deepEqual(a.json('[S.root,S.scale,T.key]'), [2, 'Minor', null]);
+  assert.equal(a.run('got.length'), 2); assert.equal(a.run('got[1]-got[0]'), 2);
+  a.run('setKey({root:5});stop()'); assert.equal(a.run('S.root'), 5);
+  a.run('setKey({root:7})'); assert.equal(a.run('S.root'), 7, 'straight away when stopped');
+});
+
+test('the key and scale keys on Setup open a list', () => {
+  const a = boot(); a.run('go("setup");press(5);release(5)'); assert.deepEqual(a.json('[defs().length,defs()[3].t]'), [15, 'C']);
+  a.run('press(12);release(12);press(0);release(0)'); assert.equal(a.run('NOTES[S.root]'), 'A'); assert.equal(a.run('cview'), 'main');
+  a.run('press(6);release(6)'); assert.equal(a.run('defs().length'), 15); a.run('press(11);release(11)'); assert.equal(a.run('S.scale'), 'Major');
+});
+
+test('Record on Mix opens an instrument, and holding it undoes a layer and stays on Mix', async () => {
+  const a = boot(); a.run(`initAudio();S.sections[0][0].layers=[${layer('x', NOTE())}]`);
+  a.run('press(16);release(16)'); await a.settle(); assert.deepEqual(a.json('[scene,T.rec]'), [0, true]);
+  a.run('stop();go("mix");start(false)'); await a.settle();
+  a.run('press(16)'); a.fire(600); a.run('release(16)'); assert.deepEqual(a.json('[scene,T.rec,T.playing,curTrack(0).layers.length]'), ['mix', false, true, 0]);
+});
+
+test('MORE reaches chords, audio loops, setup and FX', () => {
+  for (const [i, s] of ['chords', 'loops', 'setup', 'fx'].entries()) { const a = boot(); a.run(`press(9);release(9);press(${i});release(${i})`); assert.equal(a.run('scene'), s); }
+});
+
+test('tapping along sets the recording delay, and too few or uneven taps change nothing', async () => {
+  const tapping = async (late) => {
+    const a = boot(); a.run('initAudio();S.nudge=7'); await a.run('CAL.start()'); const t0 = a.run('CAL.t0');
+    late.forEach((ms, n) => { a.clock.t = t0 + (n + 4) * 0.75 + ms / 1000; a.run('CAL.step();press(17)'); });
+    a.clock.t = t0 + 20; a.run('CAL.step()'); assert.deepEqual(a.json('[CAL.on,T.playing,CAL.n]'), [false, false, 12]); return a.run('S.nudge');
+  };
+  assert.equal(await tapping([40, 44, 38, 40, 41, 39, 40, 90]), 40);
+  assert.equal(await tapping([40, 40]), 7); assert.equal(await tapping([-200, 200, -150, 150, -100, 100, 0, 180]), 7);
+});
