@@ -18,7 +18,7 @@ LOOPER=/path/to/other.html node --test         # the same tests against another 
 
 `tests/harness.js` runs the real script in a Node `vm` with stand-ins for the browser; `boot().run(code)` evaluates code inside it. It relies on `<script>` and `</script>` each being alone on their line. Anything about real sound, layout, MIDI or HID has to be checked in a browser. The HTML file has CRLF line endings; keep them.
 
-Lines are dense (up to ~500 characters). Navigate by the `/* ───── Section ───── */` banner comments, and truncate grep output.
+The CSS and script are formatted with Prettier 3 (`printWidth: 120, singleQuote: true`), applied to the contents of `<style>` and `<script>` only, so the tags stay alone on their lines. Navigate by the `/* ───── Section ───── */` banner comments, and truncate grep output (help text and templates have long lines).
 
 ## Architecture
 
