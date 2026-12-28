@@ -8,25 +8,26 @@ A four-track live looper (Drums, Bass, Synth, Orchestra) for the VSD Stream Dock
 
 ## Commands
 
-There is no build, linter or test suite. To run it, open `m18-looper.html` in desktop Chrome or Edge (WebHID and Web MIDI are needed for the hardware and clock; the on-screen keys work without the M18).
-
-Syntax-check the script after editing:
+There is no build or linter. To run it, open `m18-looper.html` in desktop Chrome or Edge (WebHID and Web MIDI are needed for the hardware and clock; the on-screen keys work without the M18).
 
 ```bash
-sed -n '/^<script>$/,/^<\/script>$/p' m18-looper.html | sed '1d;$d' | node --check -
+node --test                                    # all tests, including a syntax check
+node --test --test-name-pattern="song file"    # matching tests only
+LOOPER=/path/to/other.html node --test         # the same tests against another copy
 ```
 
-This relies on `<script>` and `</script>` each being alone on their line. Anything about sound, timing or HID has to be checked in a browser.
+`tests/harness.js` runs the real script in a Node `vm` with stand-ins for the browser; `boot().run(code)` evaluates code inside it. It relies on `<script>` and `</script>` each being alone on their line. Anything about real sound, layout, MIDI or HID has to be checked in a browser. The HTML file has CRLF line endings; keep them.
 
-Lines are dense (up to ~500 characters). Navigate by the `/* ───── Section ───── */` banner comments, and truncate grep output.
+The CSS and script are formatted with Prettier 3 (`printWidth: 120, singleQuote: true`), applied to the contents of `<style>` and `<script>` only, so the tags stay alone on their lines. Navigate by the `/* ───── Section ───── */` banner comments, and truncate grep output (help text and templates have long lines).
 
 ## Architecture
 
 ### State
-- `S` is the persisted song and settings, built by `fresh()` and saved to localStorage key `m18looper` (debounced). Loading is a shallow `Object.assign(fresh(), saved)`, so new top-level fields get defaults but new nested fields do not. Saves with `v!==1` are ignored.
+- `S` is the persisted song and settings, built by `fresh()` and saved to localStorage key `m18looper` (at most 400 ms later, and on `pagehide`). Saved and imported songs go through `cleanSong()`, which rebuilds `S` field by field, so **every field added to `fresh()` also needs a line in `cleanSong()`** or it is lost on reload. A save that can't be read in full is kept in `m18backup`.
 - `T` is the transport and is not persisted. The keys `from` and `trash` are stripped on save: `from` stops a just-recorded event sounding again before its next pass, and `trash` holds cleared content for restore.
 - Imported audio bytes live in IndexedDB (`m18looper`, store `audio`). `S.smp` holds only metadata; `SB` holds decoded buffers. Built-in sounds are referenced by numeric index, user sounds by `'u:…'` strings (`isU`), so reordering `PATCHES`, `KITDEF`/`KITN` or `DRUMS` changes saved songs.
-- `S.sections[pattern A–D][track]` is `{len (bars), layers:[{id, at, ev:[…]}]}`. Each recording pass over a loop makes one layer, which is the unit of undo.
+- `S.sections[pattern A–D][track]` is `{len (bars), layers:[{id, at, ev:[…]}]}`. Each recording pass over a loop makes one layer, which is the unit of undo. `setLen` never changes notes; those past the end are hidden. `doubleLen` copies them.
+- After replacing `S` as a whole, call `songChanged()`. Song files (`.m18song`) are read by `unpackSong`, which gives samples new ids.
 - Events store scale degrees, not MIDI notes: `{t, d, p, oct, v, l, ch}` (tick, degree or drum pad, sound, octave, velocity, length, chord type). Pitch is resolved at playback, so changing key, scale or chord progression transposes existing loops.
 
 ### Timing
@@ -37,7 +38,7 @@ Lines are dense (up to ~500 characters). Navigate by the `/* ───── Sec
 - With an external MIDI clock (`S.clk`), `CLK` fits a line through recent pulses and moves the anchor and `S.bpm` itself; `setBpm` then does nothing.
 
 ### Sound
-`voicesFor(k, ev, time, src, shift)` is the entry point for both live and looped notes, and leads to `playDrum` or `playNote`. It returns voices with `rel(time)` and `kill(time)`. `src` (`'live'` or `'loop'`) decides what stop, mute and pattern changes cut off. Drums are synthesised into buffers lazily, one at a time, so playback does not stall. `wsola` is stringified into a Worker for time-stretching, so it must not reference outer variables.
+`voicesFor(k, ev, time, src, shift)` is the entry point for both live and looped notes, and leads to `playDrum` or `playNote`. It returns voices with `rel(time)` and `kill(time)`. `src` (`'live'` or `'loop'`) decides what stop, mute and pattern changes cut off. Drums are synthesised into buffers lazily, one at a time, so playback does not stall. Plucked and struck notes (`ks`, `modal`) are rendered ahead of time in a Worker by `warmPlucks()`, and on the spot if one is missing. `wsola` and `pluckData` are stringified into Workers, so they must not reference outer variables (`pluckData` may use the helpers listed in `PLUCKSRC`). A voice's `rel` can be called again with an earlier time to cut it short.
 
 ### Keys and scenes
 - Each scene (`SCENES[name]()`, or `instScene(k)` when `scene` is a track number) returns 15 key definitions, index 0 at top left, made with `K(title, subtitle, colour, mode, actions)`. Actions are `down` (may return a release function), `tap`, and `hold` (600 ms).
@@ -46,7 +47,7 @@ Lines are dense (up to ~500 characters). Navigate by the `/* ───── Sec
 - `drawKey` draws both the on-screen keys and the LCD images. The key's JSON spec is used for change detection and as the JPEG cache key.
 
 ### Rendering
-Nothing redraws by itself. After changing `S`, call `touch()`, which sets `dirty` (keys) and `uiStale` (the rest of the page) and saves. `frame()` (requestAnimationFrame) handles the page; `heartbeat()` also redraws dirty keys so the M18 updates while the tab is hidden.
+Nothing redraws by itself. After changing `S`, call `touch()`, which sets `dirty` (keys) and `uiStale` (the rest of the page) and saves. `frame()` (requestAnimationFrame) handles the page, and skips the canvases when stopped and unchanged; `heartbeat()` also redraws dirty keys so the M18 updates while the tab is hidden.
 
 ### M18 over WebHID (`HID`)
 - 1024-byte output reports: `CRT\0\0` plus a command. Images are 64×64 JPEGs sent as `BAT`, then data chunks, then `STP`. Image slots count from the bottom-left key but input codes count from the top-left (`HID.SLOT` maps between them).
