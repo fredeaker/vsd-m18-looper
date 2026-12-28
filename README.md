@@ -4,6 +4,8 @@ A standalone web app that turns the [VSD Stream Dock M18](https://www.vsdinside.
 
 The whole app is one HTML file. There is nothing to install, it makes no network requests, and it works without the M18 too.
 
+<img width="513" height="380" alt="image" src="https://github.com/user-attachments/assets/8b5ba237-a932-4590-8ad5-f5897bb53e17" />
+
 ## Features
 
 - **Four looping tracks:** drums, bass, synth and orchestra. Each recorded pass becomes a layer you can undo and redo.
