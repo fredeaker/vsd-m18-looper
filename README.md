@@ -6,7 +6,7 @@ The whole app is one HTML file. There is nothing to install, it makes no network
 
 ## Features
 
-- **Four looping tracks:** drums, bass, synth and orchestra. Each recorded pass becomes a layer you can undo.
+- **Four looping tracks:** drums, bass, synth and orchestra. Each recorded pass becomes a layer you can undo and redo.
 - **Built-in sounds:** 10 drum kits, 10 basses, 20 synths and 20 orchestral instruments, all synthesised in the browser.
 - **Four patterns (A–D)** that switch on the next bar.
 - **Note editor:** add, move, resize and copy notes, or fix their timing, while the music plays.
@@ -25,7 +25,7 @@ You need Chrome or Edge on a computer. The M18 connects through WebHID, which ma
 2. Quit VSD Craft, because only one program can use the M18 at a time.
 3. Click **Connect M18** and pick the device. It may be called "HOTSPOTEKUSB HID DEMO".
 
-To hear a finished example, click **Load demo**. It replaces your current patterns, and asks first.
+The first time you open it, a start card offers to play a demo, record a beat or connect the M18. To hear the finished example later, click **Load demo**. It replaces your current patterns, and asks first.
 
 ### Record your first loop
 
@@ -35,11 +35,13 @@ To hear a finished example, click **Load demo**. It replaces your current patter
 4. Press **Record** again to stop recording. The loop carries on.
 5. Press **Mix**, choose **BASS**, and record on top.
 
+Or click **Record drums** in the empty loop on the right, which does the first two steps for you.
+
 Click **How to use** in the app for the full guide.
 
 ## Controls
 
-The on-screen keys and the computer keyboard do the same things as the M18.
+The on-screen keys and the computer keyboard do the same things as the M18. Each on-screen key shows its keyboard letter.
 
 | M18 | Keyboard |
 | --- | --- |
@@ -55,9 +57,9 @@ The keys change with the scene you're in:
 | Mix | Open instruments, mute tracks, switch and copy patterns | Press the **Mix** button from any scene |
 | Drums, Bass, Synth, Orchestra | Play, record and choose sounds | Press the instrument |
 | FX | Filter, echo, stutter or drop the beat, and set track levels | Press **FX** |
-| Loops | Start and stop your own audio loops in time | Hold **FX** |
-| Setup | Set loop lengths, key, scale, quantize, swing and tempo | Press **SETUP** |
-| Chords | Build a chord progression for the current pattern | Hold **SETUP** |
+| Audio loops | Start and stop your own audio loops in time | Press **MORE**, then **AUDIO**, or hold **FX** |
+| Setup | Set loop lengths, key, scale, quantize, swing and tempo | Press **MORE**, then **SETUP**, or hold **MORE** |
+| Chords | Build a chord progression for the current pattern | Press **MORE**, then **CHORDS** |
 
 ## Saving
 
@@ -69,7 +71,7 @@ Songs and samples save by themselves in your browser, on that computer only. Cle
 - **The M18 drops out:** the app reconnects by itself and your loops keep playing. If it keeps happening, try another USB data cable or port.
 - **No sound:** click anywhere on the page once, then check that the track isn't muted.
 - **Sound arrives late:** use wired headphones or speakers, because Bluetooth adds a delay.
-- **Recorded notes land late or early:** raise **Timing** if they land late, or lower it if they land early.
+- **Recorded notes land late or early:** click **Audio and sync**, then **Set by tapping**, and tap along with the click.
 
 ## Develop
 

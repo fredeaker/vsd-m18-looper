@@ -24,7 +24,7 @@ The CSS and script are formatted with Prettier 3 (`printWidth: 120, singleQuote:
 
 ### State
 - `S` is the persisted song and settings, built by `fresh()` and saved to localStorage key `m18looper` (at most 400 ms later, and on `pagehide`). Saved and imported songs go through `cleanSong()`, which rebuilds `S` field by field, so **every field added to `fresh()` also needs a line in `cleanSong()`** or it is lost on reload. A save that can't be read in full is kept in `m18backup`.
-- `T` is the transport and is not persisted. The keys `from` and `trash` are stripped on save: `from` stops a just-recorded event sounding again before its next pass, and `trash` holds cleared content for restore.
+- `T` is the transport and is not persisted. The keys `from`, `trash` and `undone` are stripped on save: `from` stops a just-recorded event sounding again before its next pass, `trash` holds cleared content for restore, and `undone` holds undone layers for redo.
 - Imported audio bytes live in IndexedDB (`m18looper`, store `audio`). `S.smp` holds only metadata; `SB` holds decoded buffers. Built-in sounds are referenced by numeric index, user sounds by `'u:…'` strings (`isU`), so reordering `PATCHES`, `KITDEF`/`KITN` or `DRUMS` changes saved songs.
 - `S.sections[pattern A–D][track]` is `{len (bars), layers:[{id, at, ev:[…]}]}`. Each recording pass over a loop makes one layer, which is the unit of undo. `setLen` never changes notes; those past the end are hidden. `doubleLen` copies them.
 - After replacing `S` as a whole, call `songChanged()`. Song files (`.m18song`) are read by `unpackSong`, which gives samples new ids.
@@ -35,13 +35,14 @@ The CSS and script are formatted with Prettier 3 (`printWidth: 120, singleQuote:
 - Any change to tempo or swing during playback must go through `reanchor(fn)`, or the position jumps.
 - A Worker timer calls `heartbeat()` every 20 ms, so playback continues in background tabs. `run()` schedules 100 ms ahead by calling `doTick(t)` once per tick. `doTick` handles pattern switches, click, pump, loop events, auto chords, sample loops and held-pad repeats.
 - Schedule sound at the time passed in, not at `ctx.currentTime`. Recording subtracts `latency()`.
+- Change key or scale through `setKey()`. During playback it waits in `T.key` until `doTick` applies it on the next bar; `keyNow()` includes a waiting change.
 - With an external MIDI clock (`S.clk`), `CLK` fits a line through recent pulses and moves the anchor and `S.bpm` itself; `setBpm` then does nothing.
 
 ### Sound
 `voicesFor(k, ev, time, src, shift)` is the entry point for both live and looped notes, and leads to `playDrum` or `playNote`. It returns voices with `rel(time)` and `kill(time)`. `src` (`'live'` or `'loop'`) decides what stop, mute and pattern changes cut off. Drums are synthesised into buffers lazily, one at a time, so playback does not stall. Plucked and struck notes (`ks`, `modal`) are rendered ahead of time in a Worker by `warmPlucks()`, and on the spot if one is missing. `wsola` and `pluckData` are stringified into Workers, so they must not reference outer variables (`pluckData` may use the helpers listed in `PLUCKSRC`). A voice's `rel` can be called again with an earlier time to cut it short.
 
 ### Keys and scenes
-- Each scene (`SCENES[name]()`, or `instScene(k)` when `scene` is a track number) returns 15 key definitions, index 0 at top left, made with `K(title, subtitle, colour, mode, actions)`. Actions are `down` (may return a release function), `tap`, and `hold` (600 ms).
+- Each scene (`SCENES[name]()`, or `instScene(k)` when `scene` is a track number) returns 15 key definitions, index 0 at top left, made with `K(title, subtitle, colour, mode, actions)`. Actions are `down` (may return a release function), `tap`, and `hold` (600 ms). `b` marks how a key behaves (`held`, `switch` or `once`) and is drawn in its corner.
 - Pads are numbered from the bottom row: definitions 10–14 are pads 0–4, and 5–9 are pads 5–9 (`padsOf`).
 - Mouse, computer keyboard and M18 input all go through `press(i)`/`release(i)`; 15–17 are the plain buttons (`HW`).
 - `drawKey` draws both the on-screen keys and the LCD images. The key's JSON spec is used for change detection and as the JPEG cache key.

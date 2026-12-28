@@ -48,10 +48,15 @@ button {
   margin: 0 auto;
   padding: 16px 24px 20px;
   min-height: 100vh;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   display: grid;
-  gap: 16px 32px;
-  grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+  gap: 0 32px; /* rows space themselves, so hidden ones leave no gap */
+  grid-template-columns: clamp(360px, 36vw, 500px) minmax(0, 1fr);
+}
+header,
+#notice,
+#first {
+  margin-bottom: 16px;
 }
 header {
   grid-column: 1/-1;
@@ -108,6 +113,21 @@ h1 {
   display: none !important;
 }
 
+#first {
+  grid-column: 1/-1;
+  background: var(--pine-2);
+  border-radius: 8px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+#first p {
+  margin: 0 auto 0 0;
+  max-width: 62ch;
+}
+
 /* hardware replica */
 .dock {
   background: #0a1512;
@@ -124,6 +144,7 @@ h1 {
   gap: 10px;
 }
 .key {
+  position: relative;
   padding: 0;
   border: 0;
   background: #000;
@@ -139,6 +160,45 @@ h1 {
   height: 100%;
   pointer-events: none;
 }
+/* the computer keyboard's letter for each key */
+.key kbd,
+.hw kbd {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  padding: 0;
+  background: none;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+  pointer-events: none;
+}
+.key.lt kbd,
+.hw.rec kbd,
+.hw.play kbd {
+  color: #14231f;
+}
+/* fills while a hold action is on its way: 600 ms, as in press() */
+.holds::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--rec);
+  animation: fill 0.5s 0.1s linear both;
+}
+.hw.rec.holds::after {
+  background: #240306;
+}
+@keyframes fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
 .key.down {
   transform: scale(0.95);
 }
@@ -149,6 +209,8 @@ h1 {
   margin-top: 14px;
 }
 .hw {
+  position: relative;
+  overflow: hidden;
   background: #1d2b27;
   border: 0;
   border-radius: 9px;
@@ -187,10 +249,13 @@ h1 {
   color: #46584f;
 }
 .hint {
-  margin: 14px 2px 0;
+  margin: 12px 2px 0;
   color: var(--muted);
-  min-height: 4.2em;
+  min-height: 2.8em;
   max-width: 60ch;
+}
+.hint .lnk {
+  padding: 0 2px;
 }
 .hint b {
   color: var(--cream);
@@ -206,7 +271,7 @@ kbd {
 
 .left,
 .right {
-  grid-row: 3;
+  grid-row: 4;
 }
 /* transport + lanes */
 .right {
@@ -219,19 +284,20 @@ kbd {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 12px 28px;
+  gap: 12px 16px;
 }
 #pos {
-  font-size: 58px;
+  font-size: 50px;
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
   font-weight: 300;
-  min-width: 3.1em;
+  min-width: 2.6em;
   letter-spacing: -0.02em;
 }
 #stat {
   color: var(--muted);
-  min-width: 9em;
+  flex: 1;
+  min-width: 8em;
 }
 #stat.rec {
   color: var(--rec);
@@ -241,8 +307,41 @@ kbd {
   display: flex;
   gap: 6px;
 }
-#clr {
-  margin-left: auto;
+.menu {
+  position: relative;
+}
+.menu summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 46px;
+  line-height: 30px;
+}
+.menu summary::after {
+  content: ' ▾';
+}
+.menu .pop {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 230px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  background: #0d1b17;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px #0009;
+}
+.menu .pop > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.menu .pop > div .btn {
+  color: var(--cream);
+  flex: 1;
 }
 #clr:disabled {
   opacity: 0.45;
@@ -277,16 +376,25 @@ kbd {
 }
 .lane {
   display: grid;
-  grid-template-columns: 226px minmax(0, 1fr);
+  grid-template-columns: 290px minmax(0, 1fr);
   background: var(--pine-2);
   border-radius: 8px;
   overflow: hidden;
-  min-height: 126px;
+  min-height: 136px;
   max-height: 190px;
-  flex: 1;
+  flex: 1 0 auto;
+}
+.lane.cur {
+  box-shadow: 0 0 0 2px var(--c);
+}
+.lane.cur.rec {
+  box-shadow: 0 0 0 3px var(--rec);
+}
+.lane.cur.rec .nm small {
+  color: #ff8f96;
 }
 .lh {
-  padding: 10px 12px;
+  padding: 8px 12px;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -308,18 +416,29 @@ kbd {
   color: var(--muted);
   font-weight: 400;
 }
+.lh .nx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .lh .snd {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  color: var(--cream);
   background: var(--pine-3);
   border: 0;
   border-radius: 4px;
   padding: 3px 6px;
-  min-height: 28px;
+  min-height: 36px;
   font-size: 13px;
 }
 .lh .row {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
@@ -329,7 +448,7 @@ kbd {
   border-radius: 4px;
   padding: 3px 8px;
   font-size: 13px;
-  min-height: 28px;
+  min-height: 36px;
   white-space: nowrap;
 }
 .lh .row button:disabled {
@@ -341,16 +460,42 @@ kbd {
   color: #14231f;
 }
 .lh input {
-  width: 100%;
+  flex: 1;
+  width: 50px;
+  min-width: 0;
   accent-color: var(--c);
   margin: 0;
 }
-.lane canvas {
-  width: 100%;
-  height: 0;
-  min-height: 100%;
-  display: block;
+.cv {
+  position: relative;
   background: #132822;
+}
+.lane canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cv .ls {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 4px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.cv .go {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid var(--c);
+  color: var(--c);
 }
 .lane.muted canvas {
   opacity: 0.35;
@@ -376,9 +521,9 @@ kbd {
   background: var(--pine-3);
   border: 0;
   border-radius: 4px;
-  padding: 2px 8px;
+  padding: 2px 10px;
   font-size: 13px;
-  min-height: 26px;
+  min-height: 36px;
 }
 .lh .ed:hover,
 .er button:hover {
@@ -390,7 +535,7 @@ kbd {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  min-height: 560px;
+  min-height: 480px;
 }
 .er {
   display: flex;
@@ -410,7 +555,7 @@ kbd {
   border: 0;
   border-radius: 5px;
   padding: 5px 10px;
-  min-height: 32px;
+  min-height: 36px;
   font-size: 14px;
 }
 .er select {
@@ -452,7 +597,7 @@ kbd {
 }
 #ewrap {
   flex: 1;
-  min-height: 450px;
+  min-height: 340px;
   overflow-x: auto;
   overflow-y: hidden;
   border-radius: 8px;
@@ -468,17 +613,22 @@ kbd {
   height: 100%;
   touch-action: none;
 }
+/* a fixed height, so the grid never moves when the selection tools come and go */
+#eselt {
+  flex-wrap: nowrap;
+  height: 62px;
+}
 #emsg {
   margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  min-height: 2.8em;
+  flex: 1;
+  max-height: 100%;
+  overflow: auto;
 }
 .set {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  align-items: end;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-top: 10px;
 }
 .set label {
   display: grid;
@@ -496,11 +646,12 @@ kbd {
   color: var(--cream);
   font-size: 15px;
 }
+.set select,
 .set input {
-  width: 78px;
+  width: 100%;
 }
 .set .end {
-  margin-left: auto;
+  grid-column: 1/-1;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -537,7 +688,7 @@ kbd {
   border: 0;
   border-radius: 5px;
   padding: 6px 10px;
-  min-height: 34px;
+  min-height: 36px;
 }
 #prog button.on {
   background: var(--cream);
@@ -572,74 +723,84 @@ kbd {
   font-weight: 600;
   outline: 0;
 }
-#pbody {
+.pb .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.pb {
   overflow: auto;
   padding: 14px 22px 32px;
   overscroll-behavior: contain;
 }
-#pbody h3 {
+.pb h3 {
   font-size: 16px;
   font-weight: 600;
   margin: 26px 0 6px;
 }
-#pbody h3:first-child {
+.pb h3:first-child {
   margin-top: 4px;
 }
-#pbody p,
-#pbody li {
+.pb p,
+.pb li {
   max-width: 62ch;
   color: #d5dccf;
 }
-#pbody p {
+.pb p {
   margin: 6px 0 10px;
 }
-#pbody ul,
-#pbody ol {
+.pb ul,
+.pb ol {
   padding-left: 22px;
   margin: 6px 0 10px;
 }
-#pbody li {
+.pb li {
   margin: 4px 0;
 }
-#pbody b {
+.pb b {
   color: var(--cream);
   font-weight: 600;
 }
-#pbody nav {
+.pb nav {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
   margin-bottom: 18px;
 }
-#pbody a {
+.pb a {
   color: var(--t2);
 }
-#pbody table {
+.pb table {
   border-collapse: collapse;
   width: 100%;
   font-size: 14px;
   margin: 8px 0;
 }
-#pbody th,
-#pbody td {
+.pb th,
+.pb td {
   text-align: left;
   vertical-align: top;
   padding: 7px 10px 7px 0;
   border-bottom: 1px solid var(--pine-3);
 }
-#pbody th {
+.pb th {
   font-weight: 600;
   color: var(--muted);
 }
-#pbody select,
-#pbody input[type='text'],
-#pbody input:not([type]) {
+.pb select,
+.pb input[type='number'],
+.pb input[type='text'],
+.pb input:not([type]) {
   background: var(--pine-2);
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 5px 8px;
   min-height: 34px;
   min-width: 0;
+}
+.pb input[type='number'] {
+  width: 90px;
 }
 .smp {
   display: grid;
@@ -684,6 +845,9 @@ kbd {
   .right {
     grid-row: auto;
   }
+  .right {
+    margin-top: 20px;
+  }
   .wrap {
     grid-template-rows: none;
   }
@@ -692,12 +856,41 @@ kbd {
     padding: 14px;
   }
   .lane {
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cv {
     min-height: 96px;
-    grid-template-columns: 140px minmax(0, 1fr);
   }
   .conn {
     margin-left: 0;
     flex-wrap: wrap;
+  }
+}
+@media (max-height: 800px) and (min-width: 941px) {
+  .wrap {
+    padding: 8px 24px;
+  }
+  header,
+  #notice,
+  #first {
+    margin-bottom: 8px;
+  }
+  .lane {
+    min-height: 128px;
+  }
+  .lh {
+    padding: 6px 12px;
+    gap: 4px;
+  }
+  .right {
+    gap: 8px;
+  }
+  .dock {
+    padding: 12px 14px;
+  }
+  #pos {
+    font-size: 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -712,51 +905,60 @@ kbd {
 <div class="wrap">
   <header>
     <h1>M18 Live Looper</h1>
-    <div class="conn"><button class="btn" id="bhelp">How to use</button><button class="btn" id="bsmp">Samples</button><button class="btn" id="bsong">Song file</button><button class="lnk" id="cstat" title="Show the connection log">M18 not connected</button><button class="btn" id="cstop" hidden>Stop trying</button><button class="btn main" id="cbtn">Connect M18</button></div>
+    <div class="conn"><button class="btn" id="bhelp">How to use</button><button class="btn" id="bsync">Audio and sync</button><button class="btn" id="bsmp">Samples</button><button class="btn" id="bsong">Song file</button><button class="lnk" id="cstat" title="Show the connection log">M18 not connected</button><button class="btn" id="cstop" hidden>Stop trying</button><button class="btn main" id="cbtn">Connect M18</button></div>
   </header>
   <div id="notice" role="alert" hidden></div>
+
+  <div id="first" hidden><p><b>New here?</b> Play a finished example, or record a drum beat with the pads on this screen. You don’t need an M18.</p><button class="btn main" id="fdemo">Hear the demo</button><button class="btn" id="fbeat">Make a beat</button><button class="btn" id="fconn">Connect M18</button><button class="lnk" id="fskip">Dismiss</button></div>
 
   <section class="left" aria-label="Stream Dock M18">
     <div class="dock" id="dock">
       <div class="keys" id="keys"></div>
       <div class="btns">
-        <button class="hw" data-b="15"><b>Mix</b><small>home scene</small></button>
-        <button class="hw" data-b="16"><b>Record</b><small>hold: undo layer</small></button>
-        <button class="hw" data-b="17"><b id="playlbl">Play</b><small>hold: silence all</small></button>
+        <button class="hw" data-b="15"><kbd aria-hidden="true">1</kbd><b>Mix</b><small>home scene</small></button>
+        <button class="hw" data-b="16"><kbd aria-hidden="true">2</kbd><b>Record</b><small>hold: undo layer</small></button>
+        <button class="hw" data-b="17"><kbd aria-hidden="true">3</kbd><b id="playlbl">Play</b><small>hold: silence all</small></button>
       </div>
     </div>
-    <p class="hint" id="hint"></p>
+    <p class="hint"><span id="hint"></span> <button class="lnk" id="hmore" aria-expanded="false">More</button></p>
+    <div class="set">
+      <label>Tempo<input id="bpm" type="number" min="50" max="200"></label>
+      <label>Key<select id="root"></select></label>
+      <label>Scale<select id="scale"></select></label>
+      <label>Swing<select id="swing"></select></label>
+      <label>Quantize<select id="q"></select></label>
+      <label>Click<select id="click"></select></label>
+      <div class="end"><button class="btn" id="demo">Load demo</button><button class="btn" id="cap">Capture audio</button></div>
+    </div>
   </section>
 
   <section class="right" aria-label="Loops">
     <div class="trans">
       <div id="pos">1.1</div><div id="stat">Stopped</div>
-      <button class="btn" id="clr"></button><div class="secs" id="secs" role="group" aria-label="Patterns"></div>
+      <div class="secs" id="secs" role="group" aria-label="Patterns"></div>
+      <details class="menu" id="pmenu"><summary class="btn" id="pname">Pattern A</summary><div class="pop"><div id="pcopy" role="group" aria-label="Copy this pattern to">Copy to</div><button class="btn" id="pundo" hidden></button><button class="btn" id="clr"></button></div></details>
     </div>
-    <div class="strip"><button class="btn" id="bloops">Loops</button><button class="btn" id="bchords">Chords</button><div id="prog"></div></div>
+    <div class="strip"><button class="btn" id="bloops">Audio loops</button><button class="btn" id="bchords">Chords</button><div id="prog"></div></div>
     <div id="lanes" style="display:flex;flex-direction:column;gap:8px;flex:1"></div>
     <div id="editor" hidden>
-      <div class="er"><div id="etabs" role="group" aria-label="Track to edit"></div><span class="sp"></span><button data-e="undo">Undo</button><button data-e="redo">Redo</button><button data-e="done" class="pri">Done</button></div>
-      <div class="er"><label>Layer <select id="elay"></select></label><button data-e="dellay">Delete layer</button><label>Sound <select id="esnd"></select></label><label>Snap <select id="esnap"></select></label><label>Zoom <select id="ezoom"></select></label></div>
-      <div class="er"><button data-e="fix">Fix timing</button><select id="estr" aria-label="Fix timing strength"><option value="1">100%</option><option value=".75">75%</option><option value=".5">50%</option></select><button data-e="soft">Softer</button><button data-e="loud">Louder</button><button data-e="copy">Copy</button><button data-e="cut">Cut</button><button data-e="paste">Paste</button><button data-e="rep">Repeat</button><button data-e="del">Delete</button></div>
+      <div class="er"><div id="etabs" role="group" aria-label="Track to edit"></div><span class="sp"></span><label>Zoom <select id="ezoom"></select></label><button data-e="undo">Undo</button><button data-e="redo">Redo</button><button data-e="done" class="pri">Done</button></div>
+      <div class="er"><label>Layer <select id="elay"></select></label><button data-e="dellay">Delete layer</button><label>Sound <select id="esnd"></select></label><label>Snap <select id="esnap"></select></label><button data-e="fix">Fix timing</button><select id="estr" aria-label="Fix timing strength"><option value="1">100%</option><option value=".75">75%</option><option value=".5">50%</option></select><button data-e="soft">Softer</button><button data-e="loud">Louder</button></div>
       <div id="ewrap"><div id="espace"><canvas id="ecan" role="img" aria-label="Note grid"></canvas></div></div>
-      <p id="emsg" role="status"></p>
-    </div>
-    <div class="set">
-      <label>Tempo<input id="bpm" type="number" min="50" max="200"></label>
-      <label>Clock<select id="clock"></select></label>
-      <label id="offl" title="Raise this if the looper sounds later than your other gear, lower it if it sounds earlier">Clock offset, ms<input id="clkOff" type="number" min="-200" max="200" step="1"></label>
-      <label>Key<select id="root"></select></label>
-      <label>Scale<select id="scale"></select></label>
-      <label>Quantize<select id="q"></select></label>
-      <label>Swing<select id="swing"></select></label>
-      <label>Click<select id="click"></select></label>
-      <label title="Raise this if recorded notes land late, lower it if they land early">Timing, ms<input id="nudge" type="number" min="-200" max="400" step="5"></label>
-      <div class="end"><button class="btn" id="demo">Load demo</button><button class="btn" id="cap">Capture audio</button></div>
+      <div class="er" id="eselt"><p id="emsg" role="status"></p><button data-e="copy">Copy</button><button data-e="cut">Cut</button><button data-e="rep">Repeat</button><button data-e="del">Delete</button><button data-e="paste">Paste</button></div>
     </div>
   </section>
 </div>
-<aside id="panel" aria-label="Panel" hidden><div class="ph"><h2 id="ptitle" tabindex="-1"></h2><button class="btn" id="pclose">Close</button></div><div id="pbody"></div></aside>
+<aside id="panel" aria-label="Panel" hidden><div class="ph"><h2 id="ptitle" tabindex="-1"></h2><button class="btn" id="pclose">Close</button></div><div id="pbody" class="pb"></div>
+<div id="sync" class="pb" hidden>
+  <h3>Recording delay</h3>
+  <p>If recorded notes land late, raise this. If they land early, lower it. Or tap along with a click and let the looper work it out.</p>
+  <p class="line"><label>Recording delay, ms <input id="nudge" type="number" min="-200" max="400" step="1"></label> <button class="btn" id="cal">Set by tapping</button></p>
+  <p id="calmsg" role="status"></p>
+  <h3>MIDI clock</h3>
+  <p>Choose a MIDI input to follow the tempo, start and stop of other gear.</p>
+  <p class="line"><label>Clock <select id="clock"></select></label></p>
+  <p class="line" id="offl"><label>Clock offset, ms <input id="clkOff" type="number" min="-200" max="200" step="1"></label> Raise it if the looper sounds later than your other gear, lower it if it sounds earlier.</p>
+</div></aside>
 <input type="file" id="files" multiple accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden>
 <input type="file" id="songf" accept=".m18song" hidden>
 
@@ -1048,7 +1250,7 @@ function loadSaved() {
   );
 }
 const strip = (k, v) => (k === 'from' ? undefined : v),
-  bare = (k, v) => (k === 'from' || k === 'trash' ? undefined : v);
+  bare = (k, v) => (k === 'from' || k === 'trash' || k === 'undone' ? undefined : v);
 let panel = null,
   saveT = 0,
   saveBad = false;
@@ -1092,6 +1294,7 @@ const T = {
   aTick: 0,
   origin: 0,
   pending: null,
+  key: null, // {root, scale} waiting for the next bar
   prev: null,
   take: 0,
   seq: 0,
@@ -2457,11 +2660,24 @@ function addPluck(id, d) {
 }
 const pluckBuf = (p, midi) => plucks.get(p.n + midi) || addPluck(p.n + midi, pluckData(p, mtof(midi), ctx.sampleRate));
 function neededPlucks() {
-  // every plucked note the pads, loops and chords could ask for next
-  const need = new Map(),
-    add = (p, m) => {
-      if (p && (p.ks || p.modal)) need.set(p.n + m, [p, m]);
-    };
+  // every plucked note the pads, loops and chords could ask for next, in this key and in one waiting for the next bar
+  const need = new Map();
+  pluckNeeds(need);
+  if (T.key) {
+    const was = { root: S.root, scale: S.scale };
+    Object.assign(S, T.key);
+    try {
+      pluckNeeds(need);
+    } finally {
+      Object.assign(S, was);
+    }
+  }
+  return need;
+}
+function pluckNeeds(need) {
+  const add = (p, m) => {
+    if (p && (p.ks || p.modal)) need.set(p.n + m, [p, m]);
+  };
   const shifts = (i) => (S.follow && S.prog[i].st.length ? [...new Set(S.prog[i].st.map(stepShift))] : [0]),
     notes = (k, e, shs) => {
       const p = patch(k, e.p);
@@ -2487,7 +2703,6 @@ function neededPlucks() {
     PATCHES[scene].forEach((_, p) =>
       notes(scene, { d: 0, p, oct: S.inst[scene].oct, ch: scene > 1 && S.inst[scene].mode === 1 }, [0]),
     );
-  return need;
 }
 function warmPlucks() {
   warmT = 0;
@@ -2813,7 +3028,7 @@ const QUALS = [
     ['SUS2', [0, 1, 4]],
     ['SUS4', [0, 3, 4]],
   ],
-  STYLES = ['HOLD', 'PULSE', 'STAB', 'ARP'];
+  STYLES = ['SUSTAIN', 'PULSE', 'STAB', 'ARP'];
 const PRESETS = [
   ['1-5-6-4', [1, 5, 6, 4]],
   ['1-6-4-5', [1, 6, 4, 5]],
@@ -2991,6 +3206,20 @@ function tempoChanged() {
   restretch();
 }
 const bpmTxt = () => (CLK.sel() ? S.bpm.toFixed(1) : String(Math.round(S.bpm)));
+const keyNow = () => T.key || { root: S.root, scale: S.scale };
+function setKey(o) {
+  // while playing, a new key or scale waits for the next bar
+  const n = { ...keyNow(), ...o };
+  if (T.playing) T.key = n.root === S.root && n.scale === S.scale ? null : n;
+  else Object.assign(S, n);
+  touch();
+}
+function applyKey() {
+  if (!T.key) return false;
+  Object.assign(S, T.key);
+  T.key = null;
+  return true;
+}
 const drop = new Set(),
   audible = (k) => !S.mute[k] && !drop.has(k);
 let heldPads = new Map(),
@@ -3034,6 +3263,12 @@ function doTick(t) {
     autoAt = null;
     touch();
   }
+  const keyed = t >= 0 && t % BAR === 0 && applyKey();
+  if (keyed) {
+    for (const v of [...voices]) if (v.src !== 'live' && v.k) v.rel(x);
+    autoAt = null;
+    touch();
+  }
   if (t % PPQ === 0 && (t < 0 || S.click === 2 || (S.click === 1 && T.rec))) click(x, mod(t, BAR) === 0);
   if (t < 0) return;
   if (t % PPQ === 0 && fx.pump)
@@ -3048,11 +3283,11 @@ function doTick(t) {
     g.setTargetAtTime(1, x + 0.05, (60 / S.bpm) * 0.2);
   }
   const sh = S.follow ? shiftAt(t) : 0,
-    chg = S.follow && t > T.origin && sh !== shiftAt(t - 1),
+    chg = keyed || (S.follow && t > T.origin && sh !== shiftAt(t - 1)),
     until = S.follow ? shiftEnd(t) : Infinity;
-  if (S.follow && (chg || t === T.origin))
+  if (chg || (S.follow && t === T.origin))
     for (const h of liveNotes)
-      if (h.sh !== sh) {
+      if (keyed || h.sh !== sh) {
         for (const v of h.vs) v.rel(x);
         h.vs = voicesFor(h.k, h.base, x, 'live', sh);
         h.sh = sh;
@@ -3072,7 +3307,7 @@ function doTick(t) {
             const q = mod(pos - e.t, tr.len * BAR);
             if (q >= left || t - q < T.origin || t - q < T.first || t - q < e.from) continue;
             left -= q;
-          } // held across a chord change: restart on the new chord
+          } // held across a chord or key change: restart on the new one
           const vs = voicesFor(k, e, x, 'loop', sh);
           if (k) {
             const end = tickTime(Math.min(t + left, until));
@@ -3129,7 +3364,7 @@ function addEvent(k, ev, abs) {
   if (!l) {
     l = { id, at: Date.now(), ev: [] };
     tr.layers.push(l);
-    tr.trash = null;
+    tr.trash = tr.undone = null;
   }
   const e = { t: mod(abs - org, L), from: abs + 1, ...ev };
   l.ev.push(e);
@@ -3150,7 +3385,8 @@ async function start(countIn, at) {
     T.pending = null;
   }
   for (const s of S.sections)
-    for (const tr of s) for (const l of [...tr.layers, ...(tr.trash || [])]) for (const e of l.ev) delete e.from;
+    for (const tr of s)
+      for (const l of [...tr.layers, ...(tr.trash || []), ...(tr.undone || [])]) for (const e of l.ev) delete e.from;
   keepData();
   T.take = Date.now();
   T.origin = 0;
@@ -3177,6 +3413,7 @@ function stop() {
   autoVs = [];
   autoAt = null;
   cutClips();
+  applyKey();
   if (T.pending !== null) {
     S.sec = T.pending;
     T.pending = null;
@@ -3198,13 +3435,48 @@ async function toggleRec() {
 }
 function undo(k) {
   const tr = curTrack(k);
-  if (tr.layers.length) tr.layers.pop();
-  else if (tr.trash) {
-    tr.layers = tr.trash;
-    tr.trash = null;
-  }
+  if (tr.layers.length) (tr.undone ||= []).push(tr.layers.pop());
+  else if (tr.trash) redo(k);
+  else while (canRedo(k)) redo(k);
   cutLoop(k);
   touch();
+} // on an empty track it brings everything back, so the M18's one UNDO key can do both
+const canRedo = (k) => {
+  const tr = curTrack(k);
+  return !!((!tr.layers.length && tr.trash) || (tr.undone && tr.undone.length));
+};
+function redo(k) {
+  const tr = curTrack(k);
+  if (!canRedo(k)) return;
+  if (!tr.layers.length && tr.trash) {
+    tr.layers = tr.trash;
+    tr.trash = null;
+  } else tr.layers.push(tr.undone.pop());
+  touch();
+}
+/* Loops keep the sound they were recorded with. This moves a whole loop to the sound picked for the next recording. */
+const applied = [null, null, null, null], // for each track, a Map of event to the sound it had before
+  loopEvents = (k) => curTrack(k).layers.flatMap((l) => l.ev),
+  canApply = (k) => loopEvents(k).some((e) => e.p !== S.inst[k].p),
+  canUnapply = (k) => !!applied[k] && loopEvents(k).some((e) => applied[k].has(e) && applied[k].get(e) !== e.p);
+function applySound(k) {
+  if (canApply(k)) {
+    if (!canUnapply(k)) applied[k] = new Map();
+    for (const e of loopEvents(k)) {
+      if (!applied[k].has(e)) applied[k].set(e, e.p);
+      e.p = S.inst[k].p;
+    }
+  } else if (canUnapply(k)) {
+    for (const e of loopEvents(k)) if (applied[k].has(e)) e.p = applied[k].get(e);
+    applied[k] = null;
+  } else return;
+  if (ED.k === k) edReset();
+  cutLoop(k);
+  touch();
+}
+async function recordOn(k) {
+  go(k);
+  if (!T.rec) await toggleRec();
 }
 function undoLast() {
   let b = -1,
@@ -3273,7 +3545,7 @@ function doubleLen(k) {
   const tr = curTrack(k),
     A0 = tr.len * BAR;
   if (tr.len >= 8) return; // twice as long, with the first half copied into the second
-  for (const l of tr.layers) {
+  for (const l of [...tr.layers, ...(tr.undone || [])]) {
     if (l.ev.some((e) => e.t >= A0 && e.t < 2 * A0)) continue;
     l.ev.push(...l.ev.filter((e) => e.t < A0).map((e) => ({ ...e, t: e.t + A0 })));
   }
@@ -3291,15 +3563,18 @@ const PARTS = ['sections', 'clips', 'prog'],
     ),
   putBack = (i, v) => PARTS.forEach((a, n) => (S[a][i] = v[n]));
 let pasted = null; // {i,old}: what the last paste replaced
+function copyTo(i) {
+  copying = false;
+  if (i !== S.sec) {
+    if (hasLoops(i) || canRestore(i)) pasted = { i, old: grab(i, strip) };
+    else if (pasted && pasted.i === i) pasted = null;
+    putBack(i, grab(S.sec, bare));
+  }
+  touch();
+}
 function goSection(i) {
   if (copying) {
-    copying = false;
-    if (i !== S.sec) {
-      if (hasLoops(i) || canRestore(i)) pasted = { i, old: grab(i, strip) };
-      else if (pasted && pasted.i === i) pasted = null;
-      putBack(i, grab(S.sec, bare));
-    }
-    touch();
+    copyTo(i);
     return;
   }
   if (T.playing) T.pending = i === S.sec ? null : i;
@@ -3774,7 +4049,8 @@ async function openSong(file) {
   if (panel === 'song') renderPanel();
 }
 function songChanged() {
-  pasted = null;
+  pasted = T.key = null;
+  applied.fill(null);
   edReset();
   if (!ctx) return;
   S.vol.forEach((v, k) => (A.tr[k].vol.gain.value = v));
@@ -4216,7 +4492,7 @@ const CLK = {
         if (l.length === 1) v = l[0].id;
         else {
           CLK.menu();
-          if (l.length) notice('Now choose your MIDI input from the Clock menu.');
+          if (l.length) notice('Now choose your MIDI input from the Clock menu, under Audio and sync.');
           else
             notice(
               'No MIDI inputs found. Connect your gear or start your virtual MIDI port, then look in the Clock menu again.',
@@ -4359,7 +4635,7 @@ function impact() {
 
 /* ───────────── Scenes: every key's look and action in one place ───────────── */
 let scene = 'mix',
-  lastInst = 1,
+  lastInst = 0,
   picking = false,
   page = 0,
   copying = false,
@@ -4377,7 +4653,7 @@ const go = (s) => {
   touch();
 };
 const pct = (v) => Math.round(v * 100) + '%';
-const K = (t, s, c, m, act) => ({ t, s, c, m, ...act }); // m: solid | tint | ctl | off
+const K = (t, s, c, m, act) => ({ t, s, c, m, ...act }); // m: solid | tint | ctl | off. act.b marks how a key behaves: held (only while down), switch (on or off), once
 const layersTxt = (k) => {
   const n = curTrack(k).layers.length;
   return n ? n + (n > 1 ? ' layers' : ' layer') : 'empty';
@@ -4439,7 +4715,7 @@ function instScene(k) {
             touch();
           },
         }),
-        K(pages > 1 ? page + 1 + '/' + pages : '1/1', 'more', c, pages > 1 ? 'ctl' : 'off', {
+        K('PAGE ' + (page + 1), 'of ' + pages, c, pages > 1 ? 'ctl' : 'off', {
           down() {
             page = (page + 1) % pages;
             touch();
@@ -4486,9 +4762,9 @@ function instScene(k) {
             }),
         K(
           'UNDO',
-          tr.layers.length ? 'hold: clear' : tr.trash ? 'restore' : 'empty',
+          tr.layers.length ? 'hold: clear' : canRedo(k) ? 'restore' : 'empty',
           c,
-          tr.layers.length || tr.trash ? 'ctl' : 'off',
+          tr.layers.length || canRedo(k) ? 'ctl' : 'off',
           {
             tap() {
               undo(k);
@@ -4499,6 +4775,7 @@ function instScene(k) {
           },
         ),
         K(S.mute[k] ? 'MUTED' : 'MUTE', 'loop', c, S.mute[k] ? 'solid' : 'ctl', {
+          b: 'switch',
           down() {
             setMute(k, !S.mute[k]);
           },
@@ -4561,7 +4838,7 @@ const SCENES = {
           },
         }),
       ),
-      K('FX', 'hold: loops', CREAM, 'tint', {
+      K('FX', 'hold: audio', CREAM, 'tint', {
         tap() {
           go('fx');
         },
@@ -4576,12 +4853,12 @@ const SCENES = {
           },
         }),
       ),
-      K('SETUP', 'hold: chords', CREAM, 'tint', {
+      K('MORE', 'hold: setup', CREAM, 'tint', {
         tap() {
-          go('setup');
+          go('more');
         },
         hold() {
-          go('chords');
+          go('setup');
         },
       }),
       ...[0, 1, 2, 3].map((i) => {
@@ -4629,16 +4906,32 @@ const SCENES = {
       ),
     ];
   },
+  more() {
+    const to = (t, s, name) =>
+      K(t, s, CREAM, 'tint', {
+        down() {
+          go(name);
+        },
+      });
+    return [
+      to('CHORDS', 'progression', 'chords'),
+      to('AUDIO', 'your loops', 'loops'),
+      to('SETUP', 'key, tempo', 'setup'),
+      to('FX', 'effects', 'fx'),
+      ...Array.from({ length: 11 }, () => K('', '', CREAM, 'off', {})),
+    ];
+  },
   fx() {
-    const H = (t, s, n) => K(t, s, CREAM, fx.held[n] ? 'solid' : 'tint', { down: holdFx(n) }),
+    const H = (t, s, n) => K(t, s, CREAM, fx.held[n] ? 'solid' : 'tint', { b: 'held', down: holdFx(n) }),
       k = fx.lvl;
-    const st = (t, d) => K(t, 'stutter', COLORS[2], 'tint', { down: need(() => stutter(d)) });
+    const st = (t, d) => K(t, 'stutter', COLORS[2], 'tint', { b: 'held', down: need(() => stutter(d)) });
     return [
       H('LOW', 'muffle', 'lp'),
       H('HIGH', 'thin out', 'hp'),
-      H('ECHO', 'hold', 'echo'),
-      H('SPACE', 'hold', 'space'),
+      H('ECHO', 'repeats', 'echo'),
+      H('SPACE', 'big room', 'space'),
       K('PUMP', fx.pump ? 'on' : 'off', CREAM, fx.pump ? 'solid' : 'tint', {
+        b: 'switch',
         down() {
           fx.pump = !fx.pump;
           if (ctx && !fx.pump) {
@@ -4652,17 +4945,19 @@ const SCENES = {
       st('1/16', 16),
       st('1/32', 32),
       K('RISER', 'to next bar', COLORS[3], 'tint', {
+        b: 'once',
         down: need(() => {
           riser();
         }),
       }),
       K('BOOM', '', COLORS[3], 'tint', {
+        b: 'once',
         down: need(() => {
           impact();
         }),
       }),
-      K('DROP', 'no beat', COLORS[0], fx.held.drop ? 'solid' : 'tint', { down: holdFx('drop') }),
-      K('BREAK', 'drums only', COLORS[0], fx.held.brk ? 'solid' : 'tint', { down: holdFx('brk') }),
+      K('DROP', 'no beat', COLORS[0], fx.held.drop ? 'solid' : 'tint', { b: 'held', down: holdFx('drop') }),
+      K('BREAK', 'drums only', COLORS[0], fx.held.brk ? 'solid' : 'tint', { b: 'held', down: holdFx('brk') }),
       K(SHORT[k], pct(S.vol[k]), COLORS[k], 'solid', {
         down() {
           fx.lvl = (k + 1) % 4;
@@ -4686,7 +4981,34 @@ const SCENES = {
         reanchor(() => (S[key] = (S[key] + 1) % n));
         touch();
       },
-      scs = Object.keys(SCALES);
+      scs = Object.keys(SCALES),
+      kn = keyNow(),
+      open = (v) => ({
+        down() {
+          cview = v;
+          touch();
+        },
+      });
+    if (cview === 'key' || cview === 'scale') {
+      const off = () => K('', '', CREAM, 'off', {}),
+        done = K('DONE', '', CREAM, 'solid', open('main')),
+        pick = (o, v, name) =>
+          K(name, kn[o] === v && S[o] !== v ? 'next bar' : '', CREAM, S[o] === v ? 'solid' : 'tint', {
+            down() {
+              setKey({ [o]: v });
+            },
+          });
+      return cview === 'key'
+        ? [done, off(), off(), ...NOTES.map((n, i) => pick('root', i, n))]
+        : [
+            done,
+            off(),
+            off(),
+            off(),
+            off(),
+            ...padsOf((p) => (scs[p] ? pick('scale', scs[p], SCSHORT[scs[p]]) : off())),
+          ];
+    }
     return [
       ...[0, 1, 2, 3].map((k) =>
         K(
@@ -4705,16 +5027,11 @@ const SCENES = {
         ),
       ),
       K(['OFF', 'REC', 'ON'][S.click], 'click', CREAM, S.click ? 'solid' : 'ctl', { down: cyc('click', 3) }),
-      K(NOTES[S.root], 'key', CREAM, 'tint', { down: cyc('root', 12) }),
-      K(SCSHORT[S.scale], 'scale', CREAM, 'tint', {
-        down() {
-          S.scale = scs[(scs.indexOf(S.scale) + 1) % scs.length];
-          touch();
-        },
-      }),
+      K(NOTES[kn.root], kn.root === S.root ? 'key' : 'next bar', CREAM, 'tint', open('key')),
+      K(SCSHORT[kn.scale], kn.scale === S.scale ? 'scale' : 'next bar', CREAM, 'tint', open('scale')),
       K(QUANTS[S.q][0].toUpperCase(), 'quantize', CREAM, 'tint', { down: cyc('q', QUANTS.length) }),
       K(SWINGS[S.swing] + '%', 'swing', CREAM, 'tint', { down: cyc('swing', SWINGS.length) }),
-      K(canRestore(S.sec) ? 'RESTORE' : 'CLEAR', 'hold: pattern ' + 'ABCD'[S.sec], REC, 'tint', {
+      K((canRestore(S.sec) ? 'RESTORE ' : 'CLEAR ') + 'ABCD'[S.sec], 'hold', REC, 'tint', {
         hold() {
           canRestore(S.sec) ? restorePattern() : clearPattern();
         },
@@ -4738,6 +5055,7 @@ const SCENES = {
         },
       }),
       K(S.leds ? 'ON' : 'OFF', 'lights', CREAM, S.leds ? 'solid' : 'ctl', {
+        b: 'switch',
         down() {
           S.leds = !S.leds;
           touch();
@@ -4816,7 +5134,7 @@ const SCENES = {
       const pg = Math.ceil(PRESETS.length / 10);
       return [
         back,
-        K(page + 1 + '/' + pg, 'more', c, 'ctl', {
+        K('PAGE ' + (page + 1), 'of ' + pg, c, 'ctl', {
           down() {
             page = (page + 1) % pg;
             touch();
@@ -4844,7 +5162,7 @@ const SCENES = {
         pg = Math.ceil(l.length / 10);
       return [
         back,
-        K(page + 1 + '/' + pg, 'more', ac, 'ctl', {
+        K('PAGE ' + (page + 1), 'of ' + pg, ac, 'ctl', {
           down() {
             page = (page + 1) % pg;
             touch();
@@ -4951,8 +5269,8 @@ const SCENES = {
       );
     }
     return [
-      K('FOLLOW', S.follow ? 'on' : 'off', c, S.follow ? 'solid' : 'ctl', { down: flip('f') }),
-      K('AUTO', a.on ? 'on' : 'off', c, a.on ? 'solid' : 'ctl', { down: flip('a') }),
+      K('FOLLOW', S.follow ? 'on' : 'off', c, S.follow ? 'solid' : 'ctl', { b: 'switch', down: flip('f') }),
+      K('AUTO', a.on ? 'on' : 'off', c, a.on ? 'solid' : 'ctl', { b: 'switch', down: flip('a') }),
       K(name, 'auto sound', ac, 'ctl', {
         down() {
           cview = 'sound';
@@ -5004,7 +5322,7 @@ const SCENES = {
             setSteps([]);
           },
         }),
-        K('LOOPS', 'scene', c, 'tint', {
+        K('AUDIO', 'your loops', c, 'tint', {
           down() {
             go('loops');
           },
@@ -5028,23 +5346,131 @@ function setVol(k, v) {
 }
 const defs = () => (typeof scene === 'number' ? instScene(scene) : SCENES[scene]());
 const HINTS = {
-  mix: '<b>Mix scene.</b> Top row opens an instrument. Middle row mutes its loops. Hold FX for your audio loops, or Setup for chords. A–D are patterns that switch on the next bar. Hold the lit letter to clear that pattern, and hold again to bring it back. Press Copy, then a letter, to duplicate it. If that replaced something, hold Copy to undo it.',
-  fx: '<b>FX scene.</b> Hold Low, High, Echo, Space, a stutter, Drop or Break to bend the mix, then let go to snap back. The bottom right sets track levels.',
-  setup:
-    '<b>Setup scene.</b> Loop lengths, key, scale and tempo. Hold a length to double the loop and copy its notes. Changing the key or scale transposes everything you have already recorded.',
-  loops:
-    '<b>Loops scene.</b> Your own audio loops, stretched to the tempo. Press one to start or stop it on the next bar. To add some, click Samples or drop files on these pads.',
-  chords:
-    '<b>Chords scene.</b> Follow moves your bass, synth and orchestra to fit each chord. Auto plays the chords for you. Press a chord to edit it. Leave Follow off for loops that already change chords, or they shift twice.',
-  0: '<b>Drums scene.</b> Two rows of pads. Press Record and play: each pass becomes a layer. Set Repeat, then hold a pad for rolls. The sound key opens 10 kits, any of your own, and tone, space and echo.',
-  1: '<b>Bass scene.</b> Every pad is in key, low to high from bottom left. The solid keys are the root note. The sound key opens 10 basses plus tone, space and echo.',
-  2: '<b>Synth scene.</b> Switch “play as” between single notes, full chords and arpeggios. Loops keep the sound they were recorded with, so you can pick another of the 20 sounds and layer it.',
-  3: '<b>Orchestra scene.</b> The sound key opens 20 instruments over two pages, plus tone, space and echo. Each layer keeps its own instrument, so you can build a full section.',
+  // name, one line, and the rest for the More button
+  mix: [
+    'Mix',
+    'Top row opens an instrument, the middle row mutes it, and A–D switch patterns on the next bar.',
+    'Record opens the last instrument and starts recording. MORE leads to chords, audio loops and setup. Hold the lit letter to clear that pattern, and hold again to bring it back. Press COPY, then a letter, to duplicate it. If that replaced something, hold COPY to undo it.',
+  ],
+  more: ['More', 'From Mix, you can also hold MORE for Setup, or FX for audio loops.', ''],
+  fx: [
+    'FX',
+    '▼ keys work while you hold them, the switch stays on, and ▶ keys fire once.',
+    'Let go of LOW, HIGH, ECHO, SPACE, a stutter, DROP or BREAK to snap back. The bottom right sets track levels.',
+  ],
+  setup: [
+    'Setup',
+    'Loop lengths, key, scale, timing and tempo.',
+    'Hold a length to double the loop and copy its notes. A new key or scale moves everything you have already recorded, on the next bar if the music is playing.',
+  ],
+  loops: [
+    'Audio loops',
+    'Press a loop to start or stop it on the next bar.',
+    'These are your own audio files, stretched to the tempo. To add some, click Samples or drop files on these pads.',
+  ],
+  chords: [
+    'Chords',
+    'Press a chord to edit it, or PRESETS for a ready-made progression.',
+    'FOLLOW moves your bass, synth and orchestra to fit each chord. AUTO plays the chords for you. Leave FOLLOW off for loops that already change chords, or they shift twice.',
+  ],
+  0: [
+    'Drums',
+    'Press Record and play: each pass becomes a layer.',
+    'Set repeat, then hold a pad for rolls. The first key opens the kits, with tone, space and echo. UNDO takes off the last layer. Once the track is empty, it brings them all back.',
+  ],
+  1: [
+    'Bass',
+    'Every pad is in key, low to high from the bottom left.',
+    'The solid keys are the root note. The first key opens the sounds, with tone, space and echo.',
+  ],
+  2: [
+    'Synth',
+    'Switch “play as” between notes, chords and arpeggios.',
+    'The first key picks the sound for your next recording. Loops keep the sound they were recorded with, so you can layer several.',
+  ],
+  3: [
+    'Orchestra',
+    'Each layer keeps its own instrument, so you can build a full section.',
+    'The first key opens 20 instruments over two pages, with tone, space and echo.',
+  ],
+};
+let hintMore = false;
+
+/* ───────────── Timing by tapping ─────────────
+   Plays 12 clicks. How late the taps land after the last eight, beyond the delay the browser reports, becomes S.nudge. */
+const CAL = {
+  GAP: 0.75,
+  N: 12,
+  on: false,
+  t0: 0,
+  n: 0,
+  taps: [],
+  say(t) {
+    $('calmsg').textContent = t;
+    $('cal').textContent = CAL.on ? 'Tap here' : 'Set by tapping';
+  },
+  async start() {
+    if (T.playing) {
+      CAL.say('Stop the music first, then try again.');
+      return;
+    }
+    await wake();
+    if (ctx.state !== 'running') return;
+    CAL.on = true;
+    CAL.n = 0;
+    CAL.taps = [];
+    CAL.t0 = ctx.currentTime + 0.6;
+    CAL.say('Listen to four clicks, then tap along with the next eight. Use an M18 key, Space or the button above.');
+  },
+  tap() {
+    const d = ctx.currentTime - (ctx.baseLatency || 0) - (ctx.outputLatency || 0) - CAL.t0,
+      i = Math.round(d / CAL.GAP);
+    if (i < 4 || i >= CAL.N) return;
+    CAL.taps.push((d - i * CAL.GAP) * 1000);
+    CAL.say('Keep going: ' + CAL.taps.length + ' of 8.');
+  },
+  step() {
+    if (!CAL.on) return;
+    if (T.playing) {
+      CAL.stop('Stopped, because the music started.');
+      return;
+    }
+    while (CAL.n < CAL.N && CAL.t0 + CAL.n * CAL.GAP < ctx.currentTime + 0.1) {
+      click(CAL.t0 + CAL.n * CAL.GAP, CAL.n % 4 === 0);
+      CAL.n++;
+    }
+    if (ctx.currentTime > CAL.t0 + CAL.N * CAL.GAP) CAL.finish();
+  },
+  stop(t = '') {
+    CAL.on = false;
+    CAL.say(t);
+  },
+  finish() {
+    const v = CAL.taps.sort((a, b) => a - b),
+      at = (f) => v[Math.floor((v.length - 1) * f)];
+    if (v.length < 5) {
+      CAL.stop('That wasn’t enough taps to go by, so nothing changed. Try again.');
+      return;
+    }
+    if (at(0.75) - at(0.25) > 70) {
+      CAL.stop('Those taps were too uneven to go by, so nothing changed. Try again.');
+      return;
+    }
+    const was = S.nudge;
+    S.nudge = clamp(Math.round(at(0.5)), -200, 400);
+    CAL.stop('Recording delay set to ' + S.nudge + ' ms. It was ' + was + ' ms.');
+    touch();
+  },
 };
 
 /* ───────────── Input dispatch (hardware, screen and keyboard all land here) ───────────── */
 const downs = new Array(18).fill(null);
+const HOLD = 600;
 function press(i) {
+  if (CAL.on) {
+    CAL.tap();
+    return;
+  }
   if (downs[i]) release(i);
   const d = {};
   downs[i] = d;
@@ -5055,11 +5481,22 @@ function press(i) {
     const u = def.down();
     if (typeof u === 'function') d.up = u;
   }
-  if (def.hold)
+  if (def.hold) {
     d.timer = setTimeout(() => {
       d.held = true;
+      d.hp = 0;
+      setHold(i, false);
       def.hold();
-    }, 600);
+      dirty = true;
+    }, HOLD);
+    d.steps = [1, 2].map((n) =>
+      setTimeout(() => {
+        d.hp = n;
+        dirty = true;
+      }, n * 190),
+    ); // the LCD keys show the hold filling up in steps
+    setHold(i, true);
+  }
   d.tap = def.tap;
   dirty = true;
   setDown(i, true);
@@ -5069,6 +5506,8 @@ function release(i) {
   if (!d) return;
   downs[i] = null;
   clearTimeout(d.timer);
+  for (const t of d.steps || []) clearTimeout(t);
+  setHold(i, false);
   if (d.up) d.up();
   if (d.tap && !d.held) d.tap();
   dirty = true;
@@ -5083,13 +5522,15 @@ const HW = [
   },
   {
     down() {
-      recWas = { rec: T.rec, playing: T.playing };
+      recWas = { rec: T.rec, playing: T.playing, scene };
+      if (scene === 'mix' && !T.rec) go(lastInst); // Mix has no pads to record with
       toggleRec();
     },
     hold() {
       if (recWas.playing) {
         T.rec = recWas.rec;
       } else stop();
+      if (recWas.scene === 'mix') go('mix');
       undoLast();
       touch();
     },
@@ -5145,7 +5586,16 @@ function drawKey(g, sz, d) {
   const solid = d.m === 'solid',
     dn = d.dn,
     bg = dn ? '#ffffff' : solid ? d.c : d.m === 'tint' ? mixc(d.c, '#0a1512', 0.24) : '#0a1512';
-  const fg = dn || solid ? '#0d1916' : d.m === 'off' ? mixc(d.c, '#0a1512', 0.42) : d.m === 'ctl' ? CREAM : d.c;
+  const fg =
+    dn || solid
+      ? '#0d1916'
+      : d.m === 'off'
+        ? mixc(d.c, '#0a1512', 0.58)
+        : d.m === 'ctl'
+          ? CREAM
+          : d.c === REC
+            ? '#ff9aa0' // plain red is too dim on its own tint
+            : d.c;
   g.fillStyle = bg;
   g.fillRect(0, 0, 64, 64);
   if (d.m === 'ctl' && !dn) {
@@ -5158,7 +5608,35 @@ function drawKey(g, sz, d) {
     g.arc(54, 10, 6, 0, 7);
     g.fill();
   }
-  g.fillStyle = fg;
+  if (d.hp) {
+    g.fillStyle = REC;
+    g.fillRect(0, 58, (64 * d.hp) / 3, 6);
+  }
+  g.fillStyle = g.strokeStyle = fg;
+  if (d.b === 'switch') {
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.roundRect(46, 4, 14, 8, 4);
+    g.stroke();
+    g.beginPath();
+    g.arc(solid ? 56 : 50, 8, 2.5, 0, 7);
+    g.fill();
+  } else if (d.b) {
+    g.beginPath();
+    for (const [x, y] of d.b === 'held'
+      ? [
+          [51, 5],
+          [60, 5],
+          [55.5, 12],
+        ]
+      : [
+          [52, 4],
+          [60, 8.5],
+          [52, 13],
+        ])
+      g.lineTo(x, y);
+    g.fill();
+  }
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   let f = d.t.length <= 1 ? 34 : d.t.length <= 3 ? 26 : 20;
@@ -5170,8 +5648,7 @@ function drawKey(g, sz, d) {
     let s = 12;
     const fs = (n) => (g.font = '400 ' + n + 'px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif');
     fs(s);
-    while (g.measureText(d.s).width > 60 && s > 8) fs(--s);
-    g.globalAlpha = solid || dn ? 0.85 : 0.8;
+    while (g.measureText(d.s).width > 62 && s > 10) fs(--s);
     g.fillText(d.s, 32, 50);
   }
   g.restore();
@@ -5593,13 +6070,18 @@ for (let i = 0; i < 15; i++) {
     c = document.createElement('canvas');
   b.className = 'key';
   c.width = c.height = 192;
-  b.append(c);
+  const l = document.createElement('kbd');
+  l.textContent = 'QWERTASDFGZXCVB'[i];
+  l.setAttribute('aria-hidden', 'true');
+  b.append(c, l);
   $('keys').append(b);
   keyEls.push({ b, g: c.getContext('2d') });
   bindKey(b, i);
 }
 hwEls.forEach((el, n) => bindKey(el, 15 + n));
-const setDown = (i, v) => (i < 15 ? keyEls[i].b : hwEls[i - 15]).classList.toggle('down', v);
+const elOf = (i) => (i < 15 ? keyEls[i].b : hwEls[i - 15]),
+  setDown = (i, v) => elOf(i).classList.toggle('down', v),
+  setHold = (i, v) => elOf(i).classList.toggle('holds', v);
 function renderKeys() {
   dirty = false;
   const ds = defs();
@@ -5608,12 +6090,14 @@ function renderKeys() {
       pressed = !!downs[i] && d.m !== 'off';
     const spec = { t: d.t, s: d.s, c: d.c, m: d.m };
     if (d.rec) spec.rec = 1;
-    const lcd = JSON.stringify(pressed && HID.ms < 3 ? { ...spec, dn: 1 } : spec);
+    if (d.b) spec.b = d.b;
+    const lcd = JSON.stringify(pressed && HID.ms < 3 ? { ...spec, dn: 1, hp: downs[i].hp || undefined } : spec);
     if (pressed) spec.dn = 1;
     const scr = JSON.stringify(spec),
       was = drawn[i] || {};
     if (was.scr !== scr) {
       drawKey(keyEls[i].g, 192, spec);
+      keyEls[i].b.classList.toggle('lt', d.m === 'solid' || pressed);
       keyEls[i].b.setAttribute('aria-label', (d.t + ' ' + (d.s || '')).trim() || 'unused');
     }
     if (HID.dev && was.lcd !== lcd) HID.want.set(i, lcd);
@@ -5626,7 +6110,7 @@ const laneEls = TRACKS.map((n, k) => {
   const d = document.createElement('div');
   d.className = 'lane';
   d.style.setProperty('--c', COLORS[k]);
-  d.innerHTML = `<div class="lh"><div class="top"><button class="nm">${n}<small></small></button><button class="ed" aria-label="Edit ${n} loop">Edit</button></div><select class="snd" aria-label="${n} sound"></select><div class="row"><button class="m">Mute</button><button class="l" title="Change the loop length. Notes past the end are kept, but don’t play"></button><button class="x2" title="Double the loop and copy its notes into the new half" aria-label="Double ${n} loop">×2</button><button class="u">Undo</button></div><input type="range" min="0" max="1" step="0.01" aria-label="${n} level"></div><canvas role="img"></canvas>`;
+  d.innerHTML = `<div class="lh"><div class="top"><button class="nm">${n}<small></small></button><input type="range" min="0" max="1" step="0.01" title="Level" aria-label="${n} level"><button class="ed" aria-label="Edit ${n} loop">Edit</button></div><div class="row"><label class="nx" title="The sound for your next recording. Loops keep the sound they were recorded with">Next sound<select class="snd" aria-label="${n} sound for the next recording"></select></label><button class="ap"></button></div><div class="row"><button class="m">Mute</button><button class="l" title="Change the loop length. Notes past the end are kept, but don’t play"></button><button class="x2" title="Double the loop and copy its notes into the new half" aria-label="Double ${n} loop">×2</button><button class="u" aria-label="Undo the last ${n} layer">Undo</button><button class="rd" aria-label="Redo ${n} layer">Redo</button></div></div><div class="cv"><canvas role="img"></canvas><p class="ls"></p><button class="btn go">Record ${n.toLowerCase()}</button></div>`;
   $('lanes').append(d);
   const q = (s) => d.querySelector(s);
   q('.nm').onclick = () => go(k);
@@ -5636,6 +6120,9 @@ const laneEls = TRACKS.map((n, k) => {
   q('.l').onclick = () => setLen(k);
   q('.x2').onclick = () => doubleLen(k);
   q('.u').onclick = () => undo(k);
+  q('.rd').onclick = () => redo(k);
+  q('.ap').onclick = () => applySound(k);
+  q('.go').onclick = () => recordOn(k);
   q('.snd').onchange = (e) => {
     S.inst[k].p = e.target.value.startsWith('u:') ? e.target.value : +e.target.value;
     const u = audition(k);
@@ -5643,7 +6130,21 @@ const laneEls = TRACKS.map((n, k) => {
     e.target.blur();
   };
   q('input').oninput = (e) => setVol(k, +e.target.value);
-  return { d, snd: q('.snd'), sm: q('small'), m: q('.m'), l: q('.l'), x2: q('.x2'), v: q('input'), c: q('canvas') };
+  return {
+    d,
+    u: q('.u'),
+    rd: q('.rd'),
+    ap: q('.ap'),
+    go: q('.go'),
+    ls: q('.ls'),
+    snd: q('.snd'),
+    sm: q('small'),
+    m: q('.m'),
+    l: q('.l'),
+    x2: q('.x2'),
+    v: q('input'),
+    c: q('canvas'),
+  };
 });
 const secEls = [0, 1, 2, 3].map((i) => {
   const b = document.createElement('button');
@@ -5665,15 +6166,18 @@ opts(
   SWINGS.map((s) => (s === 50 ? 'None' : s + '%')),
 );
 opts('click', CLICKS);
-for (const id of ['root', 'q', 'swing', 'click'])
+$('root').onchange = (e) => {
+  setKey({ root: +e.target.value });
+  e.target.blur();
+};
+for (const id of ['q', 'swing', 'click'])
   $(id).onchange = (e) => {
     reanchor(() => (S[id] = +e.target.value));
     touch();
     e.target.blur();
   };
 $('scale').onchange = (e) => {
-  S.scale = Object.keys(SCALES)[+e.target.value];
-  touch();
+  setKey({ scale: Object.keys(SCALES)[+e.target.value] });
   e.target.blur();
 };
 $('bpm').onchange = (e) => setBpm(+e.target.value);
@@ -5700,6 +6204,30 @@ $('nudge').onchange = (e) => {
   S.nudge = clamp(+e.target.value || 0, -200, 400);
   touch();
 };
+$('hmore').onclick = () => {
+  hintMore = !hintMore;
+  uiStale = true;
+};
+const copyEls = [0, 1, 2, 3].map((i) => {
+  const b = document.createElement('button');
+  b.className = 'btn';
+  b.textContent = 'ABCD'[i];
+  b.onclick = () => copyTo(i);
+  $('pcopy').append(b);
+  return b;
+});
+$('pundo').onclick = () => undoPaste();
+const closeMenu = () => ($('pmenu').open = false);
+$('pmenu').addEventListener('click', (e) => {
+  if (e.target.closest('.pop button')) closeMenu();
+});
+addEventListener('pointerdown', (e) => {
+  if (!(e.target.closest && e.target.closest('#pmenu'))) closeMenu();
+});
+const sndName = (k, p) => {
+  const x = sounds(k).find((x) => x.p === p);
+  return x ? (x.u ? x.n : cap(x.n)) : 'Deleted sound';
+};
 function renderUI() {
   uiStale = false;
   laneEls.forEach((e, k) => {
@@ -5708,7 +6236,20 @@ function renderUI() {
     e.d.classList.toggle('muted', S.mute[k]);
     e.m.classList.toggle('on', S.mute[k]);
     e.m.setAttribute('aria-pressed', S.mute[k]);
-    e.sm.textContent = layersTxt(k);
+    const cur = scene === k,
+      n = tr.layers.length,
+      names = tr.layers.map((l) => sndName(k, laySnd(l))),
+      did = !canApply(k) && canUnapply(k);
+    e.d.classList.toggle('cur', cur);
+    e.d.classList.toggle('rec', T.rec);
+    e.sm.textContent = cur && T.rec ? 'recording' : layersTxt(k);
+    e.ls.textContent = n > 1 ? names.map((x, i) => i + 1 + ' ' + x).join(' · ') : names.join();
+    e.go.hidden = n > 0 || (cur && T.rec);
+    e.u.disabled = !n;
+    e.rd.disabled = !canRedo(k);
+    e.ap.textContent = did ? 'Undo apply' : 'Apply to loop';
+    e.ap.title = did ? 'Give the loop its earlier sounds back' : 'Play the whole loop with this sound';
+    e.ap.disabled = !did && !canApply(k);
     const l = sounds(k),
       sg = l.map((x) => x.p + x.n).join();
     if (e.sg !== sg) {
@@ -5725,10 +6266,14 @@ function renderUI() {
     e.x2.disabled = tr.len >= 8;
     e.l.textContent = tr.len + (tr.len > 1 ? ' bars' : ' bar');
     if (document.activeElement !== e.v || +e.v.value !== S.vol[k]) e.v.value = S.vol[k];
-    e.c.setAttribute('aria-label', TRACKS[k] + ' loop, ' + layersTxt(k));
+    e.c.setAttribute('aria-label', TRACKS[k] + ' loop, ' + layersTxt(k) + (n ? ': ' + names.join(', ') : ''));
   });
   $('clr').textContent = (canRestore(S.sec) ? 'Restore pattern ' : 'Clear pattern ') + 'ABCD'[S.sec];
   $('clr').disabled = !canRestore(S.sec) && !hasLoops(S.sec);
+  $('pname').textContent = 'Pattern ' + 'ABCD'[S.sec];
+  copyEls.forEach((b, i) => (b.hidden = i === S.sec));
+  $('pundo').hidden = !pasted;
+  if (pasted) $('pundo').textContent = 'Undo copy to ' + 'ABCD'[pasted.i];
   secEls.forEach((b, i) => {
     b.className = 'sec' + (hasLoops(i) ? ' has' : '') + (i === S.sec ? ' on' : '') + (T.pending === i ? ' next' : '');
     b.setAttribute('aria-label', 'Pattern ' + 'ABCD'[i]);
@@ -5750,17 +6295,21 @@ function renderUI() {
           )
           .join('') +
         `<i>${[S.follow ? 'follow' : '', S.auto.on ? 'auto' : ''].filter(Boolean).join(' + ') || 'follow and auto are off'}</i>`
-      : '<i>No chords in this pattern</i>') + (on.length ? `<i>Loops: ${esc(on.map((m) => m.n).join(', '))}</i>` : '');
-  for (const id of ['root', 'q', 'swing', 'click']) $(id).value = S[id];
-  $('scale').value = Object.keys(SCALES).indexOf(S.scale);
+      : '<i>No chords in this pattern</i>') +
+    (on.length ? `<i>Audio loops: ${esc(on.map((m) => m.n).join(', '))}</i>` : '');
+  for (const id of ['q', 'swing', 'click']) $(id).value = S[id];
+  $('root').value = keyNow().root;
+  $('scale').value = Object.keys(SCALES).indexOf(keyNow().scale);
   hwEls[1].classList.toggle('rec', T.rec);
   hwEls[2].classList.toggle('play', T.playing);
   $('playlbl').textContent = T.playing ? 'Stop' : 'Play';
   hwEls[0].querySelector('b').textContent = scene === 'mix' ? TRACKS[lastInst] : 'Mix';
   hwEls[0].querySelector('small').textContent = scene === 'mix' ? 'last scene' : 'home scene';
-  $('hint').innerHTML =
-    HINTS[scene] +
-    ' No M18 to hand? Use <kbd>Q</kbd>–<kbd>T</kbd>, <kbd>A</kbd>–<kbd>G</kbd>, <kbd>Z</kbd>–<kbd>B</kbd> and <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>.';
+  const [name, line, rest] = HINTS[scene];
+  $('hint').innerHTML = `<b>${name}.</b> ${line}${hintMore ? ' ' + rest : ''}`;
+  $('hmore').hidden = !rest;
+  $('hmore').textContent = hintMore ? 'Less' : 'More';
+  $('hmore').setAttribute('aria-expanded', hintMore);
 }
 function drawLane(e, k, tick) {
   const c = e.c,
@@ -5782,10 +6331,10 @@ function drawLane(e, k, tick) {
     g.fillRect((b / (tr.len * 4)) * w, 0, 1, h);
   }
   const n = tr.layers.length;
-  if (!n) {
+  if (!n && T.rec && scene === k) {
     g.fillStyle = '#a9bdb2';
     g.font = '14px Bahnschrift,"Segoe UI",sans-serif';
-    g.fillText('Empty. Press Record, then play some pads.', 14, h / 2 + 5);
+    g.fillText('Recording. Play the pads.', 14, h / 2 + 5);
   }
   const pos = tick === null ? -1 : mod(tick - T.origin, L);
   tr.layers.forEach((l, li) => {
@@ -5799,7 +6348,7 @@ function drawLane(e, k, tick) {
           hot = pos >= v.t && pos < v.t + Math.max(24, k ? v.l : 24);
         g.globalAlpha = hot ? 1 : 0.45 + (0.4 * (li + 1)) / n;
         g.fillStyle = hot ? CREAM : COLORS[k];
-        g.fillRect((v.t / L) * w + 1, 8 + y * (h - 22), Math.min(len, w - (v.t / L) * w), k === 0 ? 6 : 5);
+        g.fillRect((v.t / L) * w + 1, 24 + y * (h - 38), Math.min(len, w - (v.t / L) * w), k === 0 ? 6 : 5);
       }
     }
   });
@@ -5928,6 +6477,7 @@ function edDone(snap, msg = '') {
   if (tr.layers.length) tr.trash = null;
   if (ED.lay && !tr.layers.some((l) => l.id === ED.lay)) ED.lay = '';
   if (snap && snap !== edSnap()) {
+    tr.undone = null;
     ED.hist.push(snap);
     if (ED.hist.length > 50) ED.hist.shift();
     ED.redo = [];
@@ -6202,7 +6752,11 @@ function edUI() {
     rep: !ED.sel.size,
     del: !ED.sel.size,
   };
-  for (const b of $('editor').querySelectorAll('[data-e]')) b.disabled = !!dis[b.dataset.e];
+  for (const b of $('editor').querySelectorAll('[data-e]')) {
+    const a = b.dataset.e;
+    b.disabled = !!dis[a];
+    if (['copy', 'cut', 'rep', 'del', 'paste', 'dellay'].includes(a)) b.hidden = !!dis[a]; // only shown when there's something to use them on
+  }
   const tx = [
     ED.sel.size ? some(ED.sel.size, 'note') + ' selected.' : '',
     ED.msg ||
@@ -6620,7 +7174,7 @@ addEventListener(
       }[e.code];
     } else if (e.key === 'Delete' || e.key === 'Backspace') f = ACT.del;
     else if (e.key === 'Escape') {
-      if (panel) return;
+      if (panel || $('pmenu').open) return;
       f = () => {
         if (ED.sel.size) {
           ED.sel.clear();
@@ -6705,6 +7259,7 @@ function lights() {
 function heartbeat() {
   CLK.watch();
   run();
+  CAL.step();
   lights();
   {
     const t = T.playing && steps().length ? Math.max(0, Math.floor(timeTick(ctx.currentTime))) : -1,
@@ -6847,7 +7402,8 @@ const HELP = `<nav><a href="#h-con">Connect</a><a href="#h-first">First loop</a>
 <p>The keys light up when it’s ready. The browser normally remembers your choice. No M18 to hand? The keys on screen do the same things.</p>
 <h3 id="h-first">Your first loop</h3>
 <ol><li>On the Mix scene, press <b>DRUMS</b>.</li><li>Press <b>Record</b>, the middle button under the keys. You get one bar of count-in clicks.</li><li>Play the pads. The loop goes round and keeps adding what you play.</li><li>Press <b>Record</b> again to stop recording. The loop carries on.</li><li>Press <b>Mix</b>, choose <b>BASS</b>, and record on top.</li></ol>
-<p>Made a mistake? <b>UNDO</b> on the instrument scene removes the last pass, or you can <b>Edit</b> single notes. To hear a finished example, click <b>Load demo</b>. It replaces your current patterns and asks first.</p>
+<p>Or click <b>Record drums</b> in an empty loop on the right, which does the first two steps for you.</p>
+<p>Made a mistake? <b>UNDO</b> on the instrument scene removes the last pass. Press it again once the track is empty to bring everything back, or click <b>Redo</b> beside the loop. You can also <b>Edit</b> single notes. To hear a finished example, click <b>Load demo</b>. It replaces your current patterns and asks first.</p>
 <h3 id="h-edit">Edit a loop after recording</h3>
 <p>Click a loop on the right, or its <b>Edit</b> button. The note grid opens in place of the loops, and the music keeps playing while you edit. <b>Done</b> takes you back.</p>
 <table><tr><th>To</th><th>Do this</th></tr>
@@ -6860,21 +7416,22 @@ const HELP = `<nav><a href="#h-con">Connect</a><a href="#h-first">First loop</a>
 <tr><td>Change loudness</td><td>Drag the bars under the grid, or use <b>Softer</b> and <b>Louder</b>.</td></tr>
 <tr><td>Tidy the timing</td><td>Choose a <b>Snap</b> value, then click <b>Fix timing</b>. A lower percentage keeps more of the feel.</td></tr>
 <tr><td>Copy</td><td>Ctrl+C, click the bar numbers where you want it, then Ctrl+V. <b>Repeat</b> (Ctrl+D) copies the selection straight after itself.</td></tr>
-<tr><td>Change the sound</td><td>Pick from the <b>Sound</b> menu.</td></tr>
+<tr><td>Change the sound</td><td>Pick from the <b>Sound</b> menu. Without opening the editor, choose a <b>Next sound</b> beside the loop, then click <b>Apply to loop</b>.</td></tr>
 <tr><td>Undo or redo</td><td>Ctrl+Z or Ctrl+Y, or the buttons.</td></tr></table>
 <p>Fix timing, Softer, Louder and Sound change the selected notes, or everything shown if nothing is selected. Each recorded pass is a layer. Pick one from the <b>Layer</b> menu to work on it alone. Recording a new pass or changing the loop’s length clears the editor’s undo steps.</p>
 <h3 id="h-scenes">What each scene does</h3>
 <table><tr><th>Scene</th><th>Use it to</th></tr>
 <tr><td>Mix</td><td>Open an instrument, mute tracks, and switch between patterns A–D on the next bar. <b>COPY</b>, then a letter, duplicates the pattern. If that replaced something, hold <b>COPY</b> to undo it.</td></tr>
 <tr><td>Drums, Bass, Synth, Orchestra</td><td>Play and record. The first key opens the sound list, with tone, space and echo along the top. Press <b>CLOSE</b> to get the pads back.</td></tr>
-<tr><td>FX</td><td>Hold a key to filter, echo, stutter or drop the beat. Let go to snap back.</td></tr>
-<tr><td>Loops</td><td>Start and stop your own audio loops in time.</td></tr>
+<tr><td>More</td><td>Get to Chords, Audio loops, Setup and FX.</td></tr>
+<tr><td>FX</td><td>Filter, echo, stutter or drop the beat. Keys marked ▼ work while held, a switch stays on until you press it again, and ▶ fires once.</td></tr>
+<tr><td>Audio loops</td><td>Start and stop your own audio loops in time.</td></tr>
 <tr><td>Chords</td><td>Build a chord progression for the current pattern.</td></tr>
 <tr><td>Setup</td><td>Set loop lengths (tap to change, hold to double and copy the notes), key, scale, quantize, swing, tempo, key brightness and lights.</td></tr></table>
 <h3 id="h-hold">Hold actions</h3>
-<p>Hold for just over half a second.</p>
+<p>Hold for just over half a second. A bar fills along the key while you wait.</p>
 <table><tr><th>Hold</th><th>What happens</th></tr>
-<tr><td>FX, on Mix</td><td>Opens Loops</td></tr><tr><td>SETUP, on Mix</td><td>Opens Chords</td></tr>
+<tr><td>FX, on Mix</td><td>Opens Audio loops</td></tr><tr><td>MORE, on Mix</td><td>Opens Setup</td></tr>
 <tr><td>The lit pattern letter, on Mix</td><td>Clears that pattern, including its chords and loops. Hold again to bring it back.</td></tr>
 <tr><td>COPY, on Mix</td><td>Undoes the last paste that replaced a pattern. Hold again to bring the paste back.</td></tr><tr><td>A loop length, on Setup</td><td>Doubles the loop and copies its notes into the new half</td></tr>
 <tr><td>CLEAR, on Setup</td><td>Does the same</td></tr><tr><td>UNDO, on an instrument</td><td>Clears that instrument’s loop</td></tr>
@@ -6883,17 +7440,17 @@ const HELP = `<nav><a href="#h-con">Connect</a><a href="#h-first">First loop</a>
 <p>Click <b>Samples</b>, then choose files or drop them in. Short files become drum hits and longer ones become loops. Change that with <b>Use as</b>.</p>
 <ul><li><b>Drum hit:</b> goes on a pad in your drum kit. To play the kit, open Drums, press the sound key and look after the built-in kits. Pads you leave empty play the Studio kit.</li>
 <li><b>Instrument:</b> plays one recording across the pads in key. It appears after the built-in sounds for Bass, Synth and Orchestra. If it sounds out of tune, correct its <b>Root note</b>.</li>
-<li><b>Loop:</b> goes on the Loops scene and stretches to your tempo without changing pitch. If it plays too fast or too slow, correct its <b>Length</b>. Loops start and stop on the next bar. Pressing one while stopped also starts playback.</li></ul>
-<p>You can also drop a file straight onto a pad on the on-screen keys, with an instrument or the Loops scene open.</p>
+<li><b>Loop:</b> goes on the Audio loops scene and stretches to your tempo without changing pitch. If it plays too fast or too slow, correct its <b>Length</b>. Loops start and stop on the next bar. Pressing one while stopped also starts playback.</li></ul>
+<p>You can also drop a file straight onto a pad on the on-screen keys, with an instrument or the Audio loops scene open.</p>
 <h3 id="h-ch">Chord progressions</h3>
-<ol><li>On Mix, hold <b>SETUP</b> to open Chords.</li><li>Press <b>PRESETS</b>, pick a progression, then press <b>DONE</b>.</li><li>Turn on <b>AUTO</b>, <b>FOLLOW</b> or both, then press Play.</li></ol>
+<ol><li>On Mix, press <b>MORE</b>, then <b>CHORDS</b>.</li><li>Press <b>PRESETS</b>, pick a progression, then press <b>DONE</b>.</li><li>Turn on <b>AUTO</b>, <b>FOLLOW</b> or both, then press Play.</li></ol>
 <ul><li><b>AUTO</b> plays the chords for you. Choose its sound and style with the keys beside it.</li>
 <li><b>FOLLOW</b> moves your bass, synth and orchestra to fit each chord. Record a simple one-chord riff and it follows the changes. The bottom-left pad is always the root of the current chord.</li>
 <li>Press a chord to change it, set its length or delete it. Press <b>+</b> to add one, up to eight.</li>
 <li>Leave FOLLOW off for loops that already change chords, like the demo’s, or they will shift twice.</li></ul>
-<p>Every pattern has its own progression. Changing the key or scale moves the chords too.</p>
+<p>Every pattern has its own progression. Changing the key or scale moves the chords too. While the music plays, a new key waits for the next bar.</p>
 <h3 id="h-midi">Follow a MIDI clock</h3>
-<ol><li>Connect your gear, and turn on “send MIDI clock” (sometimes called “sync out”) in its settings.</li><li>In the <b>Clock</b> menu below the loops, choose <b>MIDI input…</b> and allow MIDI if the browser asks.</li><li>If there’s more than one input, choose yours from the same menu.</li><li>Press Start on the other machine. The looper starts, stops and changes tempo with it.</li></ol>
+<ol><li>Connect your gear, and turn on “send MIDI clock” (sometimes called “sync out”) in its settings.</li><li>Click <b>Audio and sync</b>. In the <b>Clock</b> menu, choose <b>MIDI input…</b> and allow MIDI if the browser asks.</li><li>If there’s more than one input, choose yours from the same menu.</li><li>Press Start on the other machine. The looper starts, stops and changes tempo with it.</li></ol>
 <ul><li>Click anywhere on this page once first, so the browser lets it make sound.</li><li>If your gear sends tempo only, press Play here yourself.</li><li>If you stop the looper while the other machine runs, Play or Record brings it back in on the next bar.</li><li>If the looper sounds late against your gear, raise <b>Clock offset</b>. If it sounds early, lower it.</li><li>If the clock cuts out, the looper keeps going at the last tempo.</li></ul>
 <p><b>From music software on the same Windows PC:</b> you need a virtual MIDI port, such as loopMIDI. Create a port, set your software to send MIDI clock to it, then choose that port in the Clock menu.</p>
 <h3 id="h-save">Saving and capturing</h3>
@@ -6905,7 +7462,7 @@ const HELP = `<nav><a href="#h-con">Connect</a><a href="#h-first">First loop</a>
 <li><b>It won’t connect:</b> quit VSD Craft, unplug the M18, plug it back in, then click <b>Connect M18</b>.</li>
 <li><b>No sound:</b> click anywhere on the page once, then check that the track isn’t muted.</li>
 <li><b>Sound arrives late:</b> use wired headphones or speakers. Bluetooth adds a delay you can’t play through.</li>
-<li><b>Recorded notes land late:</b> raise <b>Timing</b>. If they land early, lower it.</li></ul>`;
+<li><b>Recorded notes land late:</b> click <b>Audio and sync</b>, then <b>Set by tapping</b>. You can also change <b>Recording delay</b> yourself: raise it if notes land late, lower it if they land early.</li></ul>`;
 const ago = (ms) =>
   ms < 1000
     ? (ms / 1000).toFixed(1) + ' s'
@@ -6919,6 +7476,7 @@ const midiName = (m) => NOTES[mod(m, 12)] + (Math.floor(m / 12) - 1),
     `<select data-a="${a}">${list.map(([v, n]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
 const PANELS = {
   help: ['How to use', () => HELP],
+  sync: ['Audio and sync', () => ''], // its controls are always in the page, in #sync
   log: [
     'M18 connection',
     () => {
@@ -6941,7 +7499,7 @@ const PANELS = {
     () => {
       const k = theKit(),
         ids = Object.keys(S.smp).reverse();
-      return `<div class="zone"><p><button class="btn main" data-a="add">Choose files</button> or drop them here. WAV, MP3, FLAC, OGG or M4A, up to 60 seconds each.</p><p>To place a sound directly, open an instrument or the Loops scene and drop the file on a pad.</p>${loading ? '<p><b>Loading…</b></p>' : ''}${smpMsg ? `<p class="warn">${esc(smpMsg)}</p>` : ''}</div>
+      return `<div class="zone"><p><button class="btn main" data-a="add">Choose files</button> or drop them here. WAV, MP3, FLAC, OGG or M4A, up to 60 seconds each.</p><p>To place a sound directly, open an instrument or the Audio loops scene and drop the file on a pad.</p>${loading ? '<p><b>Loading…</b></p>' : ''}${smpMsg ? `<p class="warn">${esc(smpMsg)}</p>` : ''}</div>
       <p><label>Drum kit ${
         S.kits.length
           ? sel(
@@ -6989,6 +7547,8 @@ function renderPanel() {
   const b = $('pbody'),
     y = b.scrollTop;
   $('ptitle').textContent = PANELS[panel][0];
+  $('sync').hidden = panel !== 'sync';
+  b.hidden = panel === 'sync';
   b.innerHTML = PANELS[panel][1]();
   b.scrollTop = y;
 }
@@ -6997,6 +7557,7 @@ function openPanel(n) {
     closePanel();
     return;
   }
+  if (CAL.on) CAL.stop();
   panel = n;
   $('panel').hidden = false;
   renderPanel();
@@ -7004,12 +7565,21 @@ function openPanel(n) {
   $('ptitle').focus({ preventScroll: true });
 }
 function closePanel() {
-  const b = { help: 'bhelp', samples: 'bsmp', song: 'bsong', log: 'cstat' }[panel];
+  const b = { help: 'bhelp', samples: 'bsmp', song: 'bsong', log: 'cstat', sync: 'bsync' }[panel];
+  if (CAL.on) CAL.stop();
   panel = null;
   $('panel').hidden = true;
   if (b) $(b).focus();
 }
 $('bhelp').onclick = () => openPanel('help');
+$('bsync').onclick = () => openPanel('sync');
+$('cal').addEventListener('pointerdown', (e) => {
+  if (CAL.on && !e.button) CAL.tap();
+});
+$('cal').onclick = (e) => {
+  if (!CAL.on) CAL.start();
+  else if (!e.detail) CAL.tap(); // from the keyboard: a mouse press has already counted
+};
 $('bsmp').onclick = () => openPanel('samples');
 $('bsong').onclick = () => {
   songMsg = '';
@@ -7018,7 +7588,11 @@ $('bsong').onclick = () => {
 $('cstat').onclick = () => openPanel('log');
 $('pclose').onclick = closePanel;
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && panel) closePanel();
+  if (e.key !== 'Escape') return;
+  if ($('pmenu').open) {
+    closeMenu();
+    $('pname').focus();
+  } else if (panel) closePanel();
 });
 let prevSrc = null;
 function preview(id) {
@@ -7194,6 +7768,26 @@ addEventListener('drop', (e) => {
   importFiles(l, w);
 });
 
+function seen() {
+  $('first').hidden = true;
+  try {
+    localStorage.setItem('m18seen', '1');
+  } catch (e) {}
+}
+$('fskip').onclick = seen;
+$('fdemo').onclick = () => {
+  seen();
+  $('demo').click();
+};
+$('fbeat').onclick = () => {
+  seen();
+  recordOn(0);
+};
+$('fconn').onclick = () => {
+  seen();
+  $('cbtn').click();
+};
+
 CLK.menu();
 if (S.clk) {
   const go1 = () =>
@@ -7214,10 +7808,7 @@ loadSamples();
 conn();
 frame();
 try {
-  if (!localStorage.getItem('m18seen')) {
-    localStorage.setItem('m18seen', '1');
-    openPanel('help');
-  }
+  $('first').hidden = !!localStorage.getItem('m18seen') || [0, 1, 2, 3].some(hasLoops);
 } catch (e) {}
 </script>
 </body>
